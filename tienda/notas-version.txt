@@ -1,0 +1,42 @@
+<en-US>
+First version. Survive one lap around the pan, add your trap and pass it on.
+</en-US>
+<ar>
+الإصدار الأول. انجُ من دورة كاملة في المقلاة، ضع فخك ومرّرها.
+</ar>
+<bn-BD>
+প্রথম সংস্করণ। কড়াইয়ে এক চক্কর বেঁচে ফেরো, নিজের ফাঁদ বসাও আর অন্যকে দাও।
+</bn-BD>
+<de-DE>
+Erste Version. Überlebe eine Runde in der Pfanne, stell deine Falle auf und wirf sie weiter.
+</de-DE>
+<es-419>
+Primera versión. Sobrevive una vuelta al sartén, ponle tu trampa y pásala.
+</es-419>
+<es-ES>
+Primera versión. Sobrevive una vuelta al sartén, ponle tu trampa y pásala.
+</es-ES>
+<fr-FR>
+Première version. Survis à un tour de poêle, ajoute ton piège et refile-la.
+</fr-FR>
+<hi-IN>
+पहला संस्करण। कड़ाही का एक चक्कर ज़िंदा पूरा करो, अपना जाल लगाओ और आगे बढ़ाओ।
+</hi-IN>
+<id>
+Versi pertama. Bertahan satu putaran di wajan, pasang jebakanmu, lalu oper.
+</id>
+<ja-JP>
+最初のバージョンです。 フライパンを1周生き延びて、罠をしかけて次へ回そう。
+</ja-JP>
+<pt-BR>
+Primeira versão. Sobreviva a uma volta na frigideira, ponha sua armadilha e passe adiante.
+</pt-BR>
+<ru-RU>
+Первая версия. Выживи один круг на сковородке, поставь свою ловушку и передай дальше.
+</ru-RU>
+<ur>
+پہلا ورژن۔ کڑاہی کا ایک چکر زندہ پورا کرو، اپنا جال لگاؤ اور آگے بڑھاؤ۔
+</ur>
+<zh-CN>
+第一个版本。 绕锅跑完一圈，放上你的陷阱，再传下去。
+</zh-CN>

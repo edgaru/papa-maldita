@@ -223,5 +223,8 @@ In 13 Sprachen.
 | Anuncios | Sí contiene |
 | ID de publicidad | Sí lo usa: publicidad o marketing |
 | Público objetivo | 13 años en adelante |
-| Clasificación | Violencia de caricatura leve, contra una papa. Sin sangre, compras, apuestas ni chat |
+| Clasificación | Violencia frecuente contra algo no humano, vista de lejos: contexto fantástico, estilo de caricatura, reacciones poco realistas, sin sangre; la papa se comporta como humana. Todo lo demás, no. Sale para todos en Norteamérica, PEGI 3 y 13+ en Indonesia |
 | Seguridad de los datos | Los recopila y comparte el SDK de anuncios de Google: ubicación aproximada, interacciones, diagnósticos e identificadores del dispositivo. Cifrados en tránsito |
+| Imágenes hechas con IA | Etiquetadas todas: ícono, gráficos y capturas |
+
+Las notas de la versión, en el formato que pide Google, están en `notas-version.txt`.
