@@ -104,6 +104,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci && npm run ios
+      - name: Encender un iPhone simulado mientras se compila
+        run: |
+          ID=$(xcrun simctl list devices available -j | node -e "
+            const d = JSON.parse(require('fs').readFileSync(0)).devices;
+            const all = Object.entries(d).filter(([k]) => /iOS/.test(k)).flatMap(([, v]) => v).filter(x => /^iPhone/.test(x.name));
+            console.log((all.find(x => /^iPhone \\d+ Pro$/.test(x.name)) || all[0]).udid)")
+          echo "SIM=$ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$ID"
       - name: Compilar para el simulador
         run: |
           xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug \
@@ -111,16 +119,14 @@ jobs:
           mkdir salida
           (cd build/Build/Products/Debug-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/salida/papa-maldita-simulador.zip" App.app)
       - name: Abrir el juego en un iPhone simulado y fotografiarlo
+        timeout-minutes: 10
         run: |
-          ID=$(xcrun simctl list devices available -j | node -e "
-            const d = JSON.parse(require('fs').readFileSync(0)).devices;
-            console.log(Object.entries(d).filter(([k]) => /iOS/.test(k)).flatMap(([, v]) => v).filter(x => /^iPhone/.test(x.name)).pop().udid)")
-          xcrun simctl bootstatus "$ID" -b
-          xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl bootstatus "$SIM"
+          xcrun simctl install "$SIM" build/Build/Products/Debug-iphonesimulator/App.app
           for L in es ja ar; do
-            xcrun simctl launch --terminate-running-process "$ID" io.github.edgaru.papamaldita -AppleLanguages "($L)"
+            xcrun simctl launch --terminate-running-process "$SIM" io.github.edgaru.papamaldita -AppleLanguages "($L)"
             sleep 12
-            xcrun simctl io "$ID" screenshot "salida/iphone-$L.png"
+            xcrun simctl io "$SIM" screenshot "salida/iphone-$L.png"
           done
       - uses: actions/upload-artifact@v7
         with:
