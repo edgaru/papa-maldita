@@ -356,7 +356,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) { fingers.clear(); if (state === 'run') ready(); } });
   // ---------- idioma ----------
   function translate(c) {
-    I18N.set(c); I18N.apply(document); $('lang').value = c;
+    I18N.set(c); I18N.apply(document); $('lang').value = c; document.body.dataset.lang = c;   // hasta aquí la página está oculta, para no mostrar otro idioma
     const best = +store.get('best');
     $('best').hidden = !best; if (best) $('best').textContent = t('best', { eyes: many('eyes', best) });
     fitLogo();
