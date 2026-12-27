@@ -3,7 +3,7 @@
   'use strict';
   const FRESH = 55 * 60e3;                       // un anuncio cargado caduca a la hora
 
-  function create({ cap, adId, now = Date.now }) {
+  function create({ cap, adId, now = Date.now, patience = 15e3 }) {
     const on = !!(cap && adId), call = (method, options = {}) => cap.nativePromise('AdMob', method, options);
     let info = null, asking = null, busy = null, started = false, loaded = null;
 
@@ -33,19 +33,21 @@
     // Verdadero solo si lo vio completo. Espera a que se cierre, para no seguir el juego detrás del anuncio.
     async function watch() {
       if (!can()) return false;
-      let ear;
+      let ears = [], timer;
       try {
         if (!fresh()) {
           info = { ...info, ...await call('showConsentForm') };
           if (!info.canRequestAds) return false;
-          await load();
+          // Con mala conexión no se queda esperando: si el anuncio llega tarde, sirve para la próxima.
+          const loading = load(); loading.catch(() => {});
+          await Promise.race([loading, new Promise((ok, no) => { timer = setTimeout(no, patience); })]);
         }
-        const closed = new Promise(r => { ear = cap.addListener('AdMob', 'onRewardedVideoAdDismissed', r); });
+        const closed = new Promise(r => { ears = ['Dismissed', 'FailedToShow'].map(e => cap.addListener('AdMob', 'onRewardedVideoAd' + e, r)); });
         loaded = null;
         await call('showRewardVideoAd', { adId });
         await closed;
         return true;
-      } catch (e) { return false; } finally { if (ear) ear.remove(); }
+      } catch (e) { return false; } finally { clearTimeout(timer); ears.forEach(e => e.remove()); }
     }
     async function options() {
       try { await call('showPrivacyOptionsForm'); } catch (e) { /* cerrado o sin red */ }

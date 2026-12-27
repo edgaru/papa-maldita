@@ -206,9 +206,9 @@
   }
   // El panel queda quieto mientras tanto: el anuncio no debe salir a media partida nueva.
   async function revive() {
-    $('over').inert = true;
+    $('over').inert = true; Sound.hold(true);
     const seen = await ads.watch();
-    $('over').inert = false;
+    $('over').inert = false; Sound.hold(false);
     if (!seen) { $('adLife').hidden = true; $('overLine').textContent = t('adFail'); return; }
     G.revived = true; G.lives = 1;
     ready(); $('readyTip').textContent = t('lifeBack');

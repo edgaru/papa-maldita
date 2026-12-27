@@ -3,11 +3,11 @@
 (function (root) {
   'use strict';
   const STEP = 0.2, LOOK = 0.18;
-  let ac, out, music, bend, hiss, timer, next = 0, n = 0, level = 0, muted = false;
+  let ac, out, music, bend, hiss, timer, next = 0, n = 0, level = 0, muted = false, held = false;
   try { muted = localStorage.getItem('papa.mute') === '1'; } catch (e) { /* sin almacenamiento */ }
 
   function start() {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    if (ac) { if (ac.state === 'suspended' && !held) ac.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ac = new AC();
@@ -99,6 +99,9 @@
     return muted;
   }
   const play = (k, a) => { if (ac && !muted) S[k](a); };
-  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-  root.Sound = { start, play, groove, toggle, isMuted: () => muted };
+  const wake = () => { if (ac) document.hidden || held ? ac.suspend() : ac.resume(); };
+  // Silencio mientras corre un anuncio: en Android la página sigue «visible» debajo.
+  function hold(on) { held = on; wake(); }
+  document.addEventListener('visibilitychange', wake);
+  root.Sound = { start, play, groove, toggle, hold, isMuted: () => muted };
 })(window);

@@ -121,3 +121,21 @@ test('la vida por anuncio es una por partida, solo jugando solo y al perder la �
   assert.equal(Rules.canRevive({ mode: 'solo', lives: 1 }), false);
   assert.equal(Rules.canRevive({ mode: 'link', lives: 0 }), false);
 });
+
+test('si el anuncio falla después de dar el premio, el juego sigue y la vida cuenta', async () => {
+  const cap = phone({ showRewardVideoAd: {} }), ads = make(cap);
+  await ads.prepare();
+  const seen = ads.watch(); await settle();
+  cap.emit('onRewardedVideoAdFailedToShow');
+  assert.equal(await Promise.race([seen, new Promise(r => setTimeout(r, 200, 'colgado'))]), true);
+});
+
+test('con mala conexión no deja al jugador esperando, y guarda el anuncio para después', async () => {
+  let arrive; const cap = phone({ requestConsentInfo: ASK, showConsentForm: { ...ASK, status: 'OBTAINED', canRequestAds: true }, prepareRewardVideoAd: () => new Promise(r => { arrive = r; }) });
+  const ads = make(cap, { patience: 20 });
+  await ads.prepare();
+  assert.equal(await Promise.race([ads.watch(), new Promise(r => setTimeout(r, 300, 'colgado'))]), false);
+  assert.equal(cap.did('showRewardVideoAd'), 0);
+  arrive({}); await settle();
+  assert.equal(ads.can(), true);
+});
