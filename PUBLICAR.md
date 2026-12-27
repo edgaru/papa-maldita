@@ -16,34 +16,22 @@ de prueba se firma con una llave distinta cada vez: para actualizarlo hay que de
 
 ## Google Play
 
-1. Abre una cuenta en [Play Console](https://play.google.com/console/signup). Las cuentas personales nuevas
-   deben hacer antes una [prueba cerrada con 12 personas durante 14 días](https://support.google.com/googleplay/android-developer/answer/14151465).
-2. Crea la llave de firma. Te pedirá una contraseña: guárdala junto con el archivo, fuera del repositorio.
+La app se publica desde tu cuenta de Play Console con el identificador `com.fresnosoft.papamaldita`. No se puede cambiar
+después de la primera subida.
+
+1. Crea la llave de firma y guárdala en GitHub. Te pide una contraseña nueva; se corre una sola vez:
 
    ```powershell
-   & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -keystore papa.keystore -alias papa -keyalg RSA -keysize 2048 -validity 10000
+   powershell -ExecutionPolicy Bypass -File tools\firma.ps1
    ```
 
-3. Guarda la llave en GitHub:
-
-   ```powershell
-   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\papa.keystore")) | gh secret set ANDROID_KEYSTORE_B64 --repo edgaru/papa-maldita
-   ```
-
-   ```powershell
-   gh secret set ANDROID_KEYSTORE_PASSWORD --repo edgaru/papa-maldita
-   ```
-
-   ```powershell
-   gh secret set ANDROID_KEY_ALIAS --repo edgaru/papa-maldita --body papa
-   ```
-
-4. Vuelve a correr Apps y sube a Play Console el archivo `papa-maldita-google-play-firmada.aab`.
+2. Respalda la carpeta `Documentos\papa-maldita-llave` y la contraseña fuera del repositorio.
+3. Corre Apps en GitHub y sube a Play Console el archivo `papa-maldita-google-play-firmada.aab`.
 
 ## App Store
 
 1. Inscríbete en el [Apple Developer Program](https://developer.apple.com/programs/).
-2. En App Store Connect crea la app con el identificador `io.github.edgaru.papamaldita`.
+2. En App Store Connect crea la app con el identificador `com.fresnosoft.papamaldita`.
 3. En Usuarios y acceso → Integraciones, crea una llave de API con rol de administrador y descarga el `.p8`.
 4. Guarda cuatro secretos en el repositorio (Settings → Secrets and variables → Actions):
    `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (el contenido del archivo) y `APPLE_TEAM_ID`.

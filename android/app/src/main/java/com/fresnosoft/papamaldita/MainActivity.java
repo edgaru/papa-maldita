@@ -1,4 +1,4 @@
-package io.github.edgaru.papamaldita;
+package com.fresnosoft.papamaldita;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
