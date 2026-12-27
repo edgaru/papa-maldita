@@ -35,17 +35,28 @@ jobs:
           echo "ANDROID_KEYSTORE=$RUNNER_TEMP/papa.keystore" >> "$GITHUB_ENV"
       - name: Compilar
         working-directory: android
-        run: ./gradlew assembleDebug bundleRelease --console=plain
+        run: ./gradlew assembleDebug assembleRelease bundleRelease --console=plain
       - name: Juntar
         run: |
           mkdir salida
-          cp android/app/build/outputs/apk/debug/app-debug.apk salida/papa-maldita-android-prueba.apk
+          if [ -n "$KEYSTORE_B64" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk salida/papa-maldita-android.apk
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk salida/papa-maldita-android-prueba.apk
+          fi
           cp android/app/build/outputs/bundle/release/app-release.aab "salida/papa-maldita-google-play${KEYSTORE_B64:+-firmada}.aab"
       - uses: actions/upload-artifact@v7
         with:
           name: android
           path: salida
           if-no-files-found: error
+      # La variante optimizada, sin firmar: para probarla antes de mandarla a Google Play.
+      - uses: actions/upload-artifact@v7
+        if: env.KEYSTORE_B64 == ''
+        with:
+          name: revision
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          retention-days: 5
 
   ios:
     runs-on: xcode-27
@@ -144,11 +155,12 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: todo
+          pattern: '{android,ios,ios-prueba}'
           merge-multiple: true
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Papa Maldita $GITHUB_REF_NAME" --notes "**Android:** descarga \`papa-maldita-android-prueba.apk\` y ábrelo en el teléfono.
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Papa Maldita $GITHUB_REF_NAME" --notes "**Android:** descarga el archivo \`.apk\` y ábrelo en el teléfono.
 
           **iPhone:** el archivo \`.ipa\` va sin firmar; no se instala directamente. Para jugar en iPhone, abre https://edgaru.github.io/papa-maldita/ en Safari.
 
