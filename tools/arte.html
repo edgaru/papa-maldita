@@ -32,12 +32,16 @@ $('h1').textContent = I18N.t('title'); $('p').textContent = I18N.t('desc');
 const T = (type, slot, by) => ({ type, slot, by });
 const traps = icono ? [] : [T('tenedor', 3, 0), T('lumbre', 8, 1), T('cuchillo', 12, 2), T('cucharon', 15, 3), T('tostadora', 19, 4), T('tenedor', 22, 1), T('raton', 28, 5)];
 const eyes = (icono ? [0, 1, 2] : [0, 1, 2, 3, 4, 5, 6]).map(by => ({ open: 1, pop: 1, by }));
-Promise.all(['400 40px Knewave', '900 40px Rubik'].map(f => document.fonts.load(f, I18N.t('title') + I18N.t('desc')))).then(() => document.fonts.ready).then(() => {
-  const h = $('h1'), room = h.clientWidth;
+function dibujar() {
+  const h = $('h1'); h.style.fontSize = '';
+  const room = h.clientWidth;
   for (let s = 16; (h.scrollWidth > room || h.offsetHeight > innerHeight * .46) && s > 6; s -= .5) h.style.fontSize = s + 'vh';
   Render.resize($('#c'), $('#stage'));
   for (let i = 0; i < 60; i++) Render.frame({ t: 2 + i / 60, dt: 1 / 60, st: Sim.newRun(traps), boss: { eyes, mood: 'grin', focus: -1 }, corpse: null, mood: null, traps, ghost: null, place: null, free: null, xray: false, arrow: false });
-});
+}
+// Al capturar, Chrome cambia el alto de la ventana: sin volver a dibujar, todo sale estirado.
+addEventListener('resize', dibujar);
+Promise.all(['400 40px Knewave', '900 40px Rubik'].map(f => document.fonts.load(f, I18N.t('title') + I18N.t('desc')))).then(() => document.fonts.ready).then(dibujar);
 </script>
 </body>
 </html>
