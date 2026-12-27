@@ -1,0 +1,149 @@
+# Compila Android y iOS. A mano desde la pestaña Actions, o al subir una etiqueta v1.2.3, que además crea la descarga pública.
+name: Apps
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  BUILD_NUMBER: ${{ github.run_number }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci && npm run android
+      - name: Preparar la firma
+        if: env.KEYSTORE_B64 != ''
+        run: |
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/papa.keystore"
+          echo "ANDROID_KEYSTORE=$RUNNER_TEMP/papa.keystore" >> "$GITHUB_ENV"
+      - name: Compilar
+        working-directory: android
+        run: ./gradlew assembleDebug bundleRelease --console=plain
+      - name: Juntar
+        run: |
+          mkdir salida
+          cp android/app/build/outputs/apk/debug/app-debug.apk salida/papa-maldita-android-prueba.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab "salida/papa-maldita-google-play${KEYSTORE_B64:+-firmada}.aab"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: salida
+          if-no-files-found: error
+
+  ios:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run ios
+      - name: Compilar para iPhone, sin firma
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/papa.xcarchive \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" CODE_SIGNING_ALLOWED=NO | tail -40
+          mkdir -p salida build/Payload
+          cp -R build/papa.xcarchive/Products/Applications/App.app build/Payload/
+          (cd build && zip -qry ../salida/papa-maldita-iphone-sin-firmar.ipa Payload)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ios
+          path: salida
+          if-no-files-found: error
+      # Solo corre cuando existen los secretos de la cuenta de Apple (ver PUBLICAR.md).
+      - name: Firmar y subir a TestFlight
+        if: env.ASC_KEY_ID != ''
+        run: |
+          mkdir -p ~/private_keys
+          KEY=~/private_keys/AuthKey_$ASC_KEY_ID.p8
+          printf '%s' "$ASC_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/firmada.xcarchive \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" "${AUTH[@]}" | tail -40
+          plutil -create xml1 build/export.plist
+          plutil -insert method -string app-store-connect build/export.plist
+          plutil -insert destination -string upload build/export.plist
+          plutil -insert teamID -string "$APPLE_TEAM_ID" build/export.plist
+          xcodebuild -exportArchive -archivePath build/firmada.xcarchive -exportOptionsPlist build/export.plist -exportPath build/firmada "${AUTH[@]}"
+
+  ios-prueba:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run ios
+      - name: Compilar para el simulador
+        run: |
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -40
+          mkdir salida
+          (cd build/Build/Products/Debug-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/salida/papa-maldita-simulador.zip" App.app)
+      - name: Abrir el juego en un iPhone simulado y fotografiarlo
+        run: |
+          ID=$(xcrun simctl list devices available -j | node -e "
+            const d = JSON.parse(require('fs').readFileSync(0)).devices;
+            console.log(Object.entries(d).filter(([k]) => /iOS/.test(k)).flatMap(([, v]) => v).filter(x => /^iPhone/.test(x.name)).pop().udid)")
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
+          for L in es ja ar; do
+            xcrun simctl launch --terminate-running-process "$ID" io.github.edgaru.papamaldita -AppleLanguages "($L)"
+            sleep 12
+            xcrun simctl io "$ID" screenshot "salida/iphone-$L.png"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ios-prueba
+          path: salida
+          if-no-files-found: error
+
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, ios, ios-prueba]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: todo
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Papa Maldita $GITHUB_REF_NAME" --notes "**Android:** descarga \`papa-maldita-android-prueba.apk\` y ábrelo en el teléfono.
+
+          **iPhone:** el archivo \`.ipa\` va sin firmar; no se instala directamente. Para jugar en iPhone, abre https://edgaru.github.io/papa-maldita/ en Safari.
+
+          El \`.aab\` es para Google Play y el \`.zip\` para el simulador de Xcode." todo/*.apk todo/*.aab todo/*.ipa todo/*.zip

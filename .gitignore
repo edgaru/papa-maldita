@@ -1,0 +1,10 @@
+.claude/
+node_modules/
+dist/
+www/
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+ios/App/CapApp-SPM/symlinks/

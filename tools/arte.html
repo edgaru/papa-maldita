@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Iconos y carteles, dibujados con el mismo código del juego. Se abre con ?icono, ?icono=mascara o ?lang=xx y se captura. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#stage{position:fixed;left:3%;top:-3%;width:58%;height:106%}
+#txt{position:fixed;inset-block:0;left:59%;right:5%;display:flex;flex-direction:column;justify-content:center;gap:5vh;color:#1c1016;--big:Knewave;--w:400;--lh:.98;font-family:var(--big);font-weight:var(--w)}
+:is([lang=ru],[lang=zh],[lang=ja],[lang=hi],[lang=bn],[lang=ar],[lang=ur]) #txt{--big:Rubik,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;--w:900}
+:is([lang=hi],[lang=bn],[lang=ar],[lang=ur]) #txt{--lh:1.3}
+[lang=ur] #txt{--big:"Segoe UI",Tahoma,sans-serif}[lang=ja] #txt{--big:"Yu Gothic UI",Meiryo,sans-serif}
+[lang=ja]{word-break:auto-phrase}[lang=zh]{word-break:keep-all}
+h1{margin:0;font:inherit;font-size:16vh;line-height:var(--lh);color:#f4ff2b;transform:rotate(-2.5deg);paint-order:stroke;-webkit-text-stroke:2.6vh #1c1016}
+p{margin:0;font-size:6.2vh;line-height:calc(var(--lh) + .14);background:#f4ff2b;padding:3.4vh 4vh;clip-path:polygon(.6% 2%,34% .4%,71% 1.6%,99.5% 0,100% 47%,99.1% 99%,58% 98.4%,22% 100%,0 98.6%,.9% 51%);text-wrap:balance}
+.icono #txt{display:none}
+.icono #stage{left:calc(50% - var(--k)/2);top:calc(50% - var(--k)/2);width:var(--k);height:var(--k)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="stage"></div>
+<div id="txt"><h1></h1><p></p></div>
+<script src="../js/lang.js"></script><script src="../js/i18n.js"></script><script src="../js/sim.js"></script><script src="../js/render.js"></script>
+<script>
+const q = new URLSearchParams(location.search), icono = q.has('icono'), $ = s => document.querySelector(s);
+const c = I18N.set(q.get('lang') || 'es');
+document.documentElement.lang = c; $('#txt').dir = I18N.dir(c);
+if (icono) { document.body.className = 'icono'; $('#stage').style.setProperty('--k', q.get('icono') === 'mascara' ? '165vmin' : '232vmin'); }
+$('h1').textContent = I18N.t('title'); $('p').textContent = I18N.t('desc');
+const T = (type, slot, by) => ({ type, slot, by });
+const traps = icono ? [] : [T('tenedor', 3, 0), T('lumbre', 8, 1), T('cuchillo', 12, 2), T('cucharon', 15, 3), T('tostadora', 19, 4), T('tenedor', 22, 1), T('raton', 28, 5)];
+const eyes = (icono ? [0, 1, 2] : [0, 1, 2, 3, 4, 5, 6]).map(by => ({ open: 1, pop: 1, by }));
+Promise.all(['400 40px Knewave', '900 40px Rubik'].map(f => document.fonts.load(f, I18N.t('title') + I18N.t('desc')))).then(() => document.fonts.ready).then(() => {
+  const h = $('h1'), room = h.clientWidth;
+  for (let s = 16; (h.scrollWidth > room || h.offsetHeight > innerHeight * .46) && s > 6; s -= .5) h.style.fontSize = s + 'vh';
+  Render.resize($('#c'), $('#stage'));
+  for (let i = 0; i < 60; i++) Render.frame({ t: 2 + i / 60, dt: 1 / 60, st: Sim.newRun(traps), boss: { eyes, mood: 'grin', focus: -1 }, corpse: null, mood: null, traps, ghost: null, place: null, free: null, xray: false, arrow: false });
+});
+</script>
+</body>
+</html>

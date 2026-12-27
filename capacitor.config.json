@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.edgaru.papamaldita",
+  "appName": "Papa Maldita",
+  "webDir": "www",
+  "backgroundColor": "#e3107a",
+  "ios": { "scrollEnabled": false }
+}
