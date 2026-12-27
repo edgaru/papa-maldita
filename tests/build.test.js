@@ -41,7 +41,23 @@ test('todo archivo que pide cada página y cada manifiesto existe', () => {
 test('el sitio no pide nada a otros servidores', () => {
   const own = new URL(homepage).origin;
   for (const c of Object.keys(LANG)) {
-    for (const [, u] of page(c).matchAll(/(?:src|href)="(https?:[^"]+)"/g)) assert.equal(new URL(u).origin, own, u);
+    for (const [, u] of page(c).matchAll(/<(?!a )[^>]*(?:src|href)="(https?:[^"]+)"/g)) assert.equal(new URL(u).origin, own, u);
+  }
+});
+
+test('el enlace a Google Play lleva a esta app, en el idioma de la página, y empieza oculto', () => {
+  const { appId } = require('../capacitor.config.json');
+  for (const c of Object.keys(LANG)) {
+    const links = [...page(c).matchAll(/<a ([^>]*play\.google\.com[^>]*)>([^<]*)<\/a>/g)];
+    assert.equal(links.length, 2, c);
+    for (const [, attrs, text] of links) {
+      const u = new URL(attrs.match(/href="([^"]+)"/)[1].replace(/&amp;/g, '&'));
+      assert.equal(u.searchParams.get('id'), appId, c);
+      assert.match(u.searchParams.get('referrer'), /^utm_source=web&utm_medium=\w+$/, c);
+      assert.match(attrs, / hidden\b/, c);
+      assert.equal(text, LANG[c].store, c);
+      assert.ok(text.includes('Google Play'), c);
+    }
   }
 });
 

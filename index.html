@@ -49,7 +49,7 @@ p{margin:0;text-wrap:pretty}
 #mute svg{width:24px;height:24px}
 #panel{height:clamp(250px,calc(100svh - 76px - 100vw),380px);padding:0 14px 14px;display:grid;align-items:center;overflow:auto;touch-action:pan-y}
 body[data-s=run] #panel{touch-action:none}
-body:is([data-s=over],[data-s=title]) #panel{height:auto;min-height:clamp(250px,calc(100svh - 76px - 100vw),380px)}
+body:is([data-s=over],[data-s=title],[data-s=deal],[data-s=send]) #panel{height:auto;min-height:clamp(250px,calc(100svh - 76px - 100vw),380px)}
 #over[inert]{opacity:.55}
 section{background:var(--card);padding:18px 20px 19px;display:grid;gap:11px;width:100%;max-width:470px;margin:auto;
   clip-path:polygon(.6% 2%,34% .4%,71% 1.6%,99.5% 0,100% 47%,99.1% 99%,58% 98.4%,22% 100%,0 98.6%,.9% 51%)}
@@ -74,6 +74,7 @@ label{font-weight:600;display:grid;gap:5px}
 #msg,#quitMsg{font-size:15px;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 #msg.whole,#quitMsg.whole{display:block}
 .go{font-weight:600}
+.store{display:block;text-align:center;margin-block:-7px}
 .foot{align-items:center;justify-content:space-between;flex-wrap:nowrap}
 .foot:has(#adOptions:not([hidden])){flex-wrap:wrap;gap:0 9px}.foot .link{white-space:nowrap}
 .pick{display:flex;align-items:center;gap:4px}.pick svg{width:20px;height:20px;flex:none}
@@ -104,6 +105,7 @@ select{appearance:none;height:44px;border:0;background:none;color:var(--ink);fon
     <p data-t="intro">Sobrevive una vuelta al sartén, ponle una trampa tuya y pásasela a alguien. Cada trampa le abre un ojo más.</p>
     <div class="row"><button class="b" id="play" type="button" data-t="play">Jugar</button><button class="b alt" id="have" type="button" data-t="have">Me la pasaron</button></div>
     <p id="best" class="go" hidden></p>
+    <a class="link store" href="https://play.google.com/store/apps/details?id=com.fresnosoft.papamaldita&amp;referrer=utm_source%3Dweb%26utm_medium%3Dinicio" data-t="store" hidden>Bájala en Google Play</a>
     <div class="row foot"><span class="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.500 0 18M12 3c-5 5.500-5 12.500 0 18"/></svg><select id="lang" aria-label="Idioma" data-aria="lang"></select></span><button class="link" id="adOptions" type="button" data-t="adOptions" hidden>Anuncios</button><a class="link" href="privacy.html" data-t="privacy">Privacidad</a></div>
   </section>
   <section id="paste" hidden>
@@ -147,6 +149,7 @@ select{appearance:none;height:44px;border:0;background:none;color:var(--ink);fon
     <h2 id="overTitle"></h2><p id="overLine"></p>
     <button class="b" id="adLife" type="button" data-t="adLife" hidden>Ver un anuncio y revivir</button>
     <div class="row"><button class="b" id="again" type="button" data-t="again">Otra papa</button><button class="b alt" id="dare" type="button" data-t="dare">Pasársela a alguien</button></div>
+    <a class="link store" href="https://play.google.com/store/apps/details?id=com.fresnosoft.papamaldita&amp;referrer=utm_source%3Dweb%26utm_medium%3Dfinal" data-t="store" hidden>Bájala en Google Play</a>
   </section>
   <section id="gaveup" hidden>
     <h2 data-t="gaveup">Ni modo, te ganó</h2><p id="quitMsg"></p>

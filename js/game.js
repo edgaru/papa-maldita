@@ -397,12 +397,12 @@
   function boot() {
     const code = location.hash.slice(1);
     if (code) receive(code);
-    else {
-      startDemo(); show('title'); fitLogo();
-    }
+    else { startDemo(); show('title'); }
+    fitLogo();
   }
   addEventListener('hashchange', () => { if (location.hash.length > 1) boot(); });
   translate(firstLang()); document.fonts.ready.then(fitLogo);
   drawMute(); fit(); boot(); requestAnimationFrame(loop);
   ads.check().then(must => { $('adOptions').hidden = !must; });
+  if (!native && !inFrame && /Android/.test(navigator.userAgent)) for (const a of document.querySelectorAll('.store')) a.hidden = false;
 })();

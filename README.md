@@ -1,5 +1,7 @@
 # Papa Maldita
 
+**En Google Play:** https://play.google.com/store/apps/details?id=com.fresnosoft.papamaldita
+
 Te pasaron la papa maldita. Sobrevive una vuelta al sartén, ponle tu trampa y pásala.
 
 **Jugar:** https://edgaru.github.io/papa-maldita/ · **Android y iOS:** [Releases](https://github.com/edgaru/papa-maldita/releases)
