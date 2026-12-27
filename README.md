@@ -28,6 +28,7 @@ el último jugador ganó. Al abrirlo, el juego repite esa jugada y rechaza la pa
 | `js/i18n.js` | Detecta el idioma y pone datos y plurales |
 | `js/render.js` | Dibujo en canvas |
 | `js/audio.js` | Música y efectos sintetizados |
+| `js/ads.js` | Anuncio voluntario de las apps (AdMob) y permiso de privacidad |
 | `js/game.js` | Pantallas y controles |
 | `tools/build.js` | Arma `dist/` (sitio, una página por idioma) y `www/` (apps) |
 | `tools/arte.html` | Dibuja iconos y carteles con el código del juego |

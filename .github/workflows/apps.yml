@@ -120,6 +120,7 @@ jobs:
           xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | tail -40
           mkdir salida
+          cp ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved salida/   # versiones exactas que se usaron
           (cd build/Build/Products/Debug-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/salida/papa-maldita-simulador.zip" App.app)
       - name: Encender un iPhone simulado
         run: |
@@ -130,15 +131,27 @@ jobs:
           echo "SIM=$ID" >> "$GITHUB_ENV"
           xcrun simctl boot "$ID"
       - name: Abrir el juego en un iPhone simulado y fotografiarlo
-        timeout-minutes: 10
+        timeout-minutes: 20
         run: |
           xcrun simctl bootstatus "$SIM"
           xcrun simctl install "$SIM" build/Build/Products/Debug-iphonesimulator/App.app
-          for L in es ja ar; do
+          for L in es ar; do
             xcrun simctl launch --terminate-running-process "$SIM" io.github.edgaru.papamaldita -AppleLanguages "($L)"
             sleep 12
             xcrun simctl io "$SIM" screenshot "salida/iphone-$L.png"
           done
+          APP=build/Build/Products/Debug-iphonesimulator/App.app
+          cp tests/app/anuncio.js "$APP/public/js/"
+          sed -i '' 's#</body>#<script src="js/anuncio.js"></script></body>#' "$APP/public/index.html"
+          xcrun simctl install "$SIM" "$APP"
+          xcrun simctl spawn "$SIM" log stream --level debug --predicate 'eventMessage CONTAINS "ANUNCIO"' > salida/anuncio.txt &
+          LOG=$!
+          xcrun simctl launch --terminate-running-process "$SIM" io.github.edgaru.papamaldita -AppleLanguages "(es)"
+          for i in $(seq 1 30); do grep -qE 'ANUNCIO (Showed|FailedToShow|nunca)' salida/anuncio.txt && break; sleep 5; done
+          sleep 8
+          xcrun simctl io "$SIM" screenshot salida/iphone-anuncio.png
+          kill $LOG
+          cat salida/anuncio.txt
       - uses: actions/upload-artifact@v7
         with:
           name: ios-prueba

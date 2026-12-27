@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
-const { build } = require('../tools/build.js');
+const { build, withAppId } = require('../tools/build.js');
 const LANG = require('../js/lang.js');
 const { homepage } = require('../package.json');
 
@@ -69,4 +69,24 @@ test('las apps se llaman igual que el juego en cada idioma', () => {
     assert.ok(read(`android/app/src/main/res/values-${c === 'id' ? 'in' : c}/strings.xml`).includes(`name="app_name">${LANG[c].title}<`), c);
     assert.equal(ios[{ zh: 'zh-Hans', pt: 'pt-BR' }[c] || c].stringUnit.value, LANG[c].title);
   }
+});
+
+test('los identificadores de anuncios van en las apps y no en la web', () => {
+  const { admob } = require('../package.json'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'papa-app-'));
+  try {
+    build(dir, { app: true });
+    const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+    for (const os of ['android', 'ios']) {
+      assert.match(admob[os].app, /^ca-app-pub-\d{16}~\d{10}$/); assert.match(admob[os].rewarded, /^ca-app-pub-\d{16}\/\d{10}$/);
+      assert.ok(html.includes(`data-ad-${os}="${admob[os].rewarded}"`), os);
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  for (const c of Object.keys(LANG)) assert.ok(!page(c).includes('ca-app-pub'), c);
+});
+
+test('el identificador de la app llega al proyecto de iPhone', () => {
+  const plist = fs.readFileSync(path.join(__dirname, '..', 'ios/App/App/Info.plist'), 'utf8');
+  const other = withAppId(plist, 'ca-app-pub-1111111111111111~2222222222');
+  assert.match(other, /<key>GADApplicationIdentifier<\/key>\s*<string>ca-app-pub-1111111111111111~2222222222<\/string>/);
+  assert.equal(withAppId(other, plist.match(/ca-app-pub-[\d~]+/)[0]), plist);
 });

@@ -41,6 +41,9 @@
 
   const livesAfter = (eyes, lives) => eyes % 5 === 0 ? Math.min(LIVES, lives + 1) : lives;
 
+  // La vida por ver un anuncio: al perder la última, una vez por partida.
+  const canRevive = g => g.mode === 'solo' && g.lives <= 0 && !g.revived;
+
   const passText = ({ eyes, deaths }) =>
     I18N.t(deaths ? 'passDied' : 'passFirst', { eyes: I18N.n('eyes', eyes), times: I18N.n('times', deaths) });
 
@@ -58,6 +61,6 @@
       I18N.t('dareYou'));
   }
 
-  const Rules = { LIVES, newChain, deal, cookName, deathLine, livesAfter, passText, quitText };
+  const Rules = { LIVES, newChain, deal, cookName, deathLine, livesAfter, canRevive, passText, quitText };
   if (typeof module !== 'undefined') module.exports = Rules; else root.Rules = Rules;
 })(typeof window === 'undefined' ? {} : window);

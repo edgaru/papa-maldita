@@ -1,9 +1,9 @@
 // Arma el sitio (dist/, una página por idioma) y el contenido de las apps (www/, una sola página).
-// Todo sale de index.html y js/lang.js; la dirección pública, de "homepage" en package.json.
+// Todo sale de index.html y js/lang.js; la dirección pública y los anuncios, de "homepage" y "admob" en package.json.
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
 const LANG = require('../js/lang.js'), I18N = require('../js/i18n.js');
-const { homepage } = require('../package.json');
+const { homepage, admob } = require('../package.json');
 
 const SRC = path.join(__dirname, '..');
 const COPY = ['js', 'fonts', 'img', 'privacy.html'];
@@ -11,14 +11,14 @@ const LOCALE = { es: 'es_MX', en: 'en_US', zh: 'zh_CN', hi: 'hi_IN', ar: 'ar_AR'
 const codes = Object.keys(LANG), dirOf = c => c === 'es' ? '' : c + '/';
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
-function page(html, c) {
+function page(html, c, app) {
   const L = LANG[c], up = c === 'es' ? './' : '../', url = homepage + dirOf(c);
   const put = (from, to) => {
     if (!from.test(html)) throw new Error('index.html ya no tiene ' + from);
     html = html.replace(from, () => to);
   };
   const meta = (key, value) => put(new RegExp(`(?<=<meta (?:name|property)="${key}" content=")[^"]*`), esc(value));
-  put(/<html [^>]*>/, `<html lang="${c}" dir="${I18N.dir(c)}" data-root="${up}" data-home="${homepage}">`);
+  put(/<html [^>]*>/, `<html lang="${c}" dir="${I18N.dir(c)}" data-root="${up}" data-home="${homepage}"${app ? ` data-ad-android="${admob.android.rewarded}" data-ad-ios="${admob.ios.rewarded}"` : ''}>`);
   put(/<title>[^<]*/, '<title>' + esc(L.title));
   put(/<meta name="claude:search"[^>]*>\n/, '');
   meta('description', `${L.og}. ${L.desc}`);
@@ -46,13 +46,18 @@ function build(out, { app = false } = {}) {
   for (const c of app ? ['es'] : codes) {
     const dir = path.join(out, dirOf(c));
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'index.html'), page(html, c));
+    fs.writeFileSync(path.join(dir, 'index.html'), page(html, c, app));
     fs.writeFileSync(path.join(dir, 'manifest.webmanifest'), manifest(c, c === 'es' ? '' : '../'));
   }
 }
 
-module.exports = { build };
+// Android lee el identificador de la app de package.json; a iPhone hay que escribírselo.
+const withAppId = (plist, id) => plist.replace(/(<key>GADApplicationIdentifier<\/key>\s*<string>)[^<]*/, '$1' + id);
+
+module.exports = { build, withAppId };
 if (require.main === module) {
   build(path.join(SRC, 'dist')); build(path.join(SRC, 'www'), { app: true });
+  const plist = path.join(SRC, 'ios/App/App/Info.plist');
+  fs.writeFileSync(plist, withAppId(fs.readFileSync(plist, 'utf8'), admob.ios.app));
   console.log(`dist/: ${codes.length} idiomas. www/: apps.`);
 }

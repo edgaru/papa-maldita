@@ -19,6 +19,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode((System.getenv('BUILD_NUMBER') ?: '1') as int)
         versionName paquete.version
+        manifestPlaceholders = [admobApp: paquete.admob.android.app]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

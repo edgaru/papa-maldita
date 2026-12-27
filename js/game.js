@@ -15,6 +15,10 @@
   const boss = { eyes: [], mood: 'grin', focus: -1 };
   const edges = [], fingers = new Set();
 
+  const native = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+  const page = document.documentElement;
+  const ads = Ads.create(native ? { cap: Capacitor, adId: page.dataset[Capacitor.getPlatform() === 'ios' ? 'adIos' : 'adAndroid'] } : {});
+
   // ---------- pantallas ----------
   function show(s) {
     state = s; since = now; document.body.dataset.s = s;
@@ -62,7 +66,7 @@
   function newSolo() {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* marco restringido */ }
     game('solo', Rules.newChain(Math.random)); demo = null;
-    ready();
+    ready(); ads.prepare();
   }
   function receive(code) {
     const chain = Codec.decode(code);
@@ -197,14 +201,23 @@
     $('overTitle').textContent = G.done ? many('lasted', G.done) : t('zero');
     $('overLine').textContent = I18N.join(line, G.done && (G.done >= best ? t('isBest') : t('best', { eyes: many('eyes', best) })));
     $('dare').hidden = !G.good;
+    $('adLife').hidden = !(Rules.canRevive(G) && ads.can());
     show('over');
+  }
+  // El panel queda quieto mientras tanto: el anuncio no debe salir a media partida nueva.
+  async function revive() {
+    $('over').inert = true;
+    const seen = await ads.watch();
+    $('over').inert = false;
+    if (!seen) { $('adLife').hidden = true; $('overLine').textContent = t('adFail'); return; }
+    G.revived = true; G.lives = 1;
+    ready(); $('readyTip').textContent = t('lifeBack');
   }
 
   // ---------- pasar la papa ----------
   const inFrame = /claude/.test(location.hostname);
-  const native = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   // En la app y dentro de claude.ai la dirección propia no sirve para compartir; en la web se quitan ?fbclid= y similares.
-  const page = document.documentElement, root = inFrame || native ? page.dataset.home : new URL(page.dataset.root, location.href.split(/[?#]/)[0]).href;
+  const root = inFrame || native ? page.dataset.home : new URL(page.dataset.root, location.href.split(/[?#]/)[0]).href;
   // Cada idioma tiene su página, para que el chat muestre la vista previa en el idioma de quien la manda.
   const home = () => root + (I18N.lang() === 'es' ? '' : I18N.lang() + '/');
   const canShare = native || !inFrame && typeof navigator.share === 'function';
@@ -350,6 +363,7 @@
     const m = message();
     try { await openShare(m); } catch (e) { if (e.name !== 'AbortError' && !/cancel/i.test(e.message)) copy(m, $('msg')); }
   });
+  on('adLife', revive); on('adOptions', () => ads.options());
   on('mute', () => { Sound.start(); Sound.toggle(); drawMute(); });
   $('name').oninput = () => { $('msg').textContent = message().text; };
 
@@ -390,4 +404,5 @@
   addEventListener('hashchange', () => { if (location.hash.length > 1) boot(); });
   translate(firstLang()); document.fonts.ready.then(fitLogo);
   drawMute(); fit(); boot(); requestAnimationFrame(loop);
+  ads.check().then(must => { $('adOptions').hidden = !must; });
 })();
