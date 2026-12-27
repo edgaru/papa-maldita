@@ -40,17 +40,17 @@ después de la primera subida.
 ## Anuncios
 
 Las apps ofrecen un anuncio voluntario al perder la última vida: quien lo ve completo revive, una vez por partida.
-La web no tiene anuncios. Hoy salen los **de prueba** de Google, que no pagan. Para cobrar:
+La web no tiene anuncios.
 
-1. Abre una cuenta en [AdMob](https://admob.google.com) y agrega dos apps, una de Android y una de iPhone.
-2. En cada una crea un bloque de anuncios **con recompensa** (*Rewarded*).
-3. Cambia los cuatro identificadores de `admob` en `package.json`: `app` lleva `~` y `rewarded` lleva `/`. No son secretos.
-4. En AdMob → Privacidad y mensajes, [crea el mensaje para Europa](https://support.google.com/admob/answer/10113207) en los
-   idiomas del juego. Sin él, el botón de revivir no aparece allá.
-5. No toques tus propios anuncios reales: Google puede suspender la cuenta. Registra antes tu teléfono como
-   [dispositivo de prueba](https://support.google.com/admob/answer/9691433).
-6. Cuando la app esté en las tiendas, publica el [app-ads.txt](https://support.google.com/admob/answer/9363762) en la raíz de tu
-   sitio. Necesita un dominio propio.
+- **Android:** usa el bloque «Revivir» de tu cuenta de AdMob. El mensaje de privacidad para Europa ya está publicado ahí.
+- **iPhone:** todavía usa los anuncios **de prueba** de Google, que no pagan. Para cobrar, agrega la app en
+  [AdMob](https://admob.google.com), crea un bloque **bonificado**, cambia `admob.ios` en `package.json` (`app` lleva `~` y
+  `rewarded` lleva `/`; no son secretos) y suma la app al mensaje para Europa.
+- **No toques tus propios anuncios:** Google puede suspender la cuenta. Registra antes tu teléfono como
+  [dispositivo de prueba](https://support.google.com/admob/answer/9691433).
+- **Con la app ya publicada:** en AdMob, abre Papa Maldita y agrégale su tienda para que Google la apruebe; mientras tanto
+  salen pocos anuncios. Publica también el [app-ads.txt](https://support.google.com/admob/answer/9363762) en la raíz de tu
+  sitio, que necesita un dominio propio.
 
 Qué declarar en las tiendas:
 
