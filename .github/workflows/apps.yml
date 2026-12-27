@@ -115,7 +115,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci && npm run ios
-      - name: Encender un iPhone simulado mientras se compila
+      - name: Compilar para el simulador
+        run: |
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | tail -40
+          mkdir salida
+          (cd build/Build/Products/Debug-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/salida/papa-maldita-simulador.zip" App.app)
+      - name: Encender un iPhone simulado
         run: |
           ID=$(xcrun simctl list devices available -j | node -e "
             const d = JSON.parse(require('fs').readFileSync(0)).devices;
@@ -123,12 +129,6 @@ jobs:
             console.log((all.find(x => /^iPhone \\d+ Pro$/.test(x.name)) || all[0]).udid)")
           echo "SIM=$ID" >> "$GITHUB_ENV"
           xcrun simctl boot "$ID"
-      - name: Compilar para el simulador
-        run: |
-          xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -40
-          mkdir salida
-          (cd build/Build/Products/Debug-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/salida/papa-maldita-simulador.zip" App.app)
       - name: Abrir el juego en un iPhone simulado y fotografiarlo
         timeout-minutes: 10
         run: |
